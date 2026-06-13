@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Radar AI - Seller Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #e0e7ff;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --success-dark: #065f46;
+            
+            --warning: #f59e0b;
+            --warning-light: #fef3c7;
+            --warning-dark: #92400e;
+            
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --danger-dark: #991b1b;
+            
+            --critical: #b91c1c;
+            --critical-light: #fef2f2;
+            
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, .app-logo {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Header section */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .app-logo {
+            font-size: 1.8rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .app-logo svg {
+            width: 2rem;
+            height: 2rem;
+            fill: var(--primary);
+        }
+
+        .app-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            background-color: var(--border);
+            color: var(--text-main);
+        }
+
+        .status-badge.online {
+            background-color: var(--success-light);
+            color: var(--success-dark);
+        }
+
+        .status-dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            background-color: var(--text-muted);
+        }
+
+        .status-badge.online .status-dot {
+            background-color: var(--success);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.5; }
+            100% { transform: scale(0.95); opacity: 1; }
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            background-color: var(--border);
+            padding: 0.25rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            gap: 0.25rem;
+            width: fit-content;
+        }
+
+        .tab-btn {
+            padding: 0.6rem 1.25rem;
+            border: none;
+            background: none;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn svg {
+            width: 1.2rem;
+            height: 1.2rem;
+            stroke: currentColor;
+            fill: none;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            background-color: var(--surface);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Tab Content panels */
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Base Card Styling */
+        .card {
+            background-color: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title svg {
+            width: 1.35rem;
+            height: 1.35rem;
+            stroke: var(--primary);
+            fill: none;
+        }
+
+        /* Forms styling */
+        .form-group {
+            margin-bottom: 1.25rem;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: vertical;
+            outline: none;
+            transition: var(--transition);
+            background-color: var(--background);
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            background-color: var(--surface);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .textarea-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .textarea-error {
+            color: var(--danger);
+            font-weight: 500;
+            display: none;
+        }
+
+        /* Button styling */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: white;
+            background-color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background-color: var(--border);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 1.15rem;
+            height: 1.15rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            margin-right: 0.25rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Layout Grid for outputs */
+        .output-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .output-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .span-full {
+                grid-column: span 2;
+            }
+        }
+
+        /* Results Elements */
+        .result-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 1rem;
+            background-color: var(--background);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .result-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .result-val {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Badge pill styles */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: capitalize;
+            width: fit-content;
+        }
+
+        .badge-positive { background-color: var(--success-light); color: var(--success-dark); }
+        .badge-neutral { background-color: var(--warning-light); color: var(--warning-dark); }
+        .badge-negative { background-color: var(--danger-light); color: var(--danger-dark); }
+
+        .priority-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .priority-düşük { background-color: var(--success-light); color: var(--success-dark); }
+        .priority-orta { background-color: var(--warning-light); color: var(--warning-dark); }
+        .priority-yüksek { background-color: var(--danger-light); color: var(--danger-dark); }
+        .priority-kritik { background-color: var(--critical-light); color: var(--critical-dark); border: 1px solid var(--danger); }
+
+        /* Confidence Progress bar */
+        .progress-container {
+            width: 100%;
+            background-color: var(--border);
+            height: 8px;
+            border-radius: 9999px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .progress-bar.positive { background-color: var(--success); }
+        .progress-bar.neutral { background-color: var(--warning); }
+        .progress-bar.negative { background-color: var(--danger); }
+
+        /* Topic list tags */
+        .topic-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.25rem;
+        }
+
+        .topic-tag {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            border: 1px solid rgba(79, 70, 229, 0.15);
+        }
+
+        /* Draft Response Card */
+        .draft-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding: 1.25rem;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            position: relative;
+        }
+
+        .draft-text {
+            font-size: 0.95rem;
+            white-space: pre-line;
+            color: var(--text-main);
+            font-style: italic;
+        }
+
+        .btn-copy {
+            align-self: flex-end;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-copy:hover {
+            background-color: var(--background);
+            border-color: var(--text-muted);
+        }
+
+        .btn-copy svg {
+            width: 0.9rem;
+            height: 0.9rem;
+            stroke: currentColor;
+            fill: none;
+        }
+
+        /* Analytics / Summary widgets */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 576px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (min-width: 992px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+            }
+        }
+
+        .stat-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-main);
+        }
+
+        .stat-card.urgent {
+            border-left: 4px solid var(--danger);
+        }
+        
+        .stat-card.urgent .stat-value {
+            color: var(--danger);
+        }
+
+        /* Grid for graphs and lists */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        /* Chart Canvas wrapper */
+        .chart-box-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .chart-box-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .chart-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 260px;
+            justify-content: center;
+        }
+
+        .chart-card h4 {
+            align-self: flex-start;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Text Fallback styles if Chart.js fails */
+        .chart-fallback {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .fallback-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 0.25rem;
+        }
+
+        /* Urgent List */
+        .urgent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .urgent-item {
+            background-color: var(--critical-light);
+            border: 1px solid var(--danger-light);
+            border-radius: 8px;
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .urgent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+
+        .urgent-score-tag {
+            font-weight: 700;
+            color: var(--critical);
+        }
+
+        .urgent-text {
+            font-size: 0.85rem;
+            color: var(--text-main);
+            font-weight: 500;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Table layout */
+        .table-card {
+            overflow: hidden;
+        }
+
+        .table-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .search-box {
+            padding: 0.45rem 0.75rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+            outline: none;
+            width: 100%;
+            max-width: 250px;
+        }
+
+        .search-box:focus {
+            border-color: var(--primary);
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: left;
+            min-width: 600px;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 0.75rem 1rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        /* Info alert */
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-info {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid rgba(79, 70, 229, 0.15);
+        }
+
+        .alert-danger {
+            background-color: var(--danger-light);
+            color: var(--danger-dark);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+        }
+
+        /* Model info footer */
+        footer {
+            margin-top: 4rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .model-meta-list {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .model-meta-item strong {
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Header -->
+        <header>
+            <div class="header-left">
+                <div class="app-logo">
+                    <!-- Icon -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                    </svg>
+                    Support Radar AI
+                </div>
+                <div class="app-subtitle">E-ticaret satıcıları için Türkçe müşteri yorumu analiz ve önceliklendirme paneli</div>
+            </div>
+            <div class="header-right">
+                <div id="service-status" class="status-badge">
+                    <span class="status-dot"></span>
+                    <span id="status-text">Bağlanıyor...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('single-tab')">
+                <svg viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Tekli Yorum Analizi
+            </button>
+            <button class="tab-btn" onclick="switchTab('batch-tab')">
+                <svg viewBox="0 0 24 24"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Toplu Analiz & İstatistikler
+            </button>
+        </div>
+
+        <!-- TAB 1: Single Comment Analysis -->
+        <div id="single-tab" class="tab-panel active">
+            <div class="card">
+                <h3 class="card-title">
+                    <svg viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Müşteri Yorumunu Analiz Et
+                </h3>
+                
+                <div class="form-group">
+                    <label class="form-label" for="single-input">Yorum Metni</label>
+                    <textarea id="single-input" placeholder="Örn: Siparişim eksik geldi ve kargo kutusu tamamen yırtılmıştı. Müşteri temsilcisinden iade talebi oluşturdum." oninput="updateSingleMeta()"></textarea>
+                    <div class="textarea-meta">
+                        <span id="single-error" class="textarea-error">Yorum metni boş olamaz.</span>
+                        <span id="single-char-count">0 / 5000 karakter</span>
+                    </div>
+                </div>
+
+                <button id="btn-single-analyze" class="btn" onclick="analyzeSingleComment()">
+                    <span id="single-spinner" class="spinner" style="display: none;"></span>
+                    Analiz Et
+                </button>
+            </div>
+
+            <!-- Single Result Panel (Hidden initially) -->
+            <div id="single-result-card" class="card" style="display: none;">
+                <h3 class="card-title">Analiz Sonuçları</h3>
+                
+                <div class="output-grid">
+                    <!-- Sentiment Card -->
+                    <div class="result-item">
+                        <span class="result-label">Duygu Durumu</span>
+                        <div id="res-sentiment-badge" class="badge">negative</div>
+                        <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">
+                            Güven Skoru: <span id="res-confidence">0.00%</span>
+                        </div>
+                        <div class="progress-container">
+                            <div id="res-confidence-bar" class="progress-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Urgency Card -->
+                    <div class="result-item">
+                        <span class="result-label">Öncelik ve Aciliyet</span>
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 0.2rem;">
+                            <span id="res-priority-badge" class="priority-badge">Orta Öncelik</span>
+                            <span style="font-size: 0.9rem; font-weight: 600;">Skor: <span id="res-urgency-score">0</span>/100</span>
+                        </div>
+                        <div class="progress-container">
+                            <div id="res-urgency-bar" class="progress-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Topic Match Card -->
+                    <div class="result-item">
+                        <span class="result-label">Birincil Konu</span>
+                        <div id="res-primary-topic" class="result-val" style="font-weight: 600; text-transform: capitalize;">Diğer</div>
+                        <div style="margin-top: 0.5rem;">
+                            <span class="result-label" style="font-size: 0.75rem;">Tespit Edilen Diğer Konular</span>
+                            <div id="res-matched-topics" class="topic-tags"></div>
+                        </div>
+                    </div>
+
+                    <!-- Original Review Text -->
+                    <div class="result-item">
+                        <span class="result-label">Analiz Edilen Metin</span>
+                        <p id="res-input-text" style="font-size: 0.95rem; margin-top: 0.25rem; font-weight: 500; color: var(--text-main);"></p>
+                    </div>
+
+                    <!-- Response Draft -->
+                    <div class="result-item span-full">
+                        <span class="result-label">Müşteri Temsilcisi Yanıt Taslağı</span>
+                        <div class="draft-container" style="margin-top: 0.5rem;">
+                            <p id="res-draft" class="draft-text"></p>
+                            <button class="btn-copy" onclick="copyToClipboard('res-draft', this)">
+                                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                Cevap taslağını kopyala
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Batch Analysis -->
+        <div id="batch-tab" class="tab-panel">
+            <div class="card">
+                <h3 class="card-title">
+                    <svg viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Çoklu Yorum Toplu Analiz
+                </h3>
+                <div class="alert alert-info">
+                    <svg style="width: 1.25rem; height: 1.25rem; fill: currentColor;" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    Her satıra bir müşteri yorumu gelecek şekilde giriş yapın. Tek seferde en fazla 100 yorum analiz edilebilir.
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="batch-input">Yorum Listesi</label>
+                    <textarea id="batch-input" style="min-height: 180px;" placeholder="Örn:&#10;Ürün kırık geldi.&#10;Çok memnun kaldım, hızlı kargolandı.&#10;Kargom çok geç geldi.&#10;Siparişim eksik geldi!" oninput="updateBatchMeta()"></textarea>
+                    <div class="textarea-meta">
+                        <span id="batch-error" class="textarea-error">Lütfen yorumları girin. Boş satır bırakmayın.</span>
+                        <span id="batch-count">0 / 100 yorum</span>
+                    </div>
+                </div>
+
+                <button id="btn-batch-analyze" class="btn" onclick="analyzeBatchComments()">
+                    <span id="batch-spinner" class="spinner" style="display: none;"></span>
+                    Toplu Analiz Et
+                </button>
+            </div>
+
+            <!-- Batch Result Panels (Hidden initially) -->
+            <div id="batch-results-container" style="display: none;">
+                
+                <!-- Stat Widgets -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Toplam Analiz Edilen</span>
+                        <span id="stat-total" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-card urgent">
+                        <span class="stat-label">Acil / Kritik Durumlar</span>
+                        <span id="stat-urgent" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Olumsuz Oranı</span>
+                        <span id="stat-neg-ratio" class="stat-value">0%</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Ortalama Aciliyet</span>
+                        <span id="stat-avg-urgency" class="stat-value">0</span>
+                    </div>
+                </div>
+
+                <!-- Dashboard Summary: Distributions & Top Urgent -->
+                <div class="dashboard-grid">
+                    <!-- Left: Distribution Graphs -->
+                    <div class="card">
+                        <h3 class="card-title">Dağılım Grafikleri</h3>
+                        <div class="chart-box-grid">
+                            <div class="chart-card">
+                                <h4>Duygu Dağılımı</h4>
+                                <div class="chart-wrapper">
+                                    <canvas id="chart-sentiment" style="display: none;"></canvas>
+                                    <div id="fallback-sentiment" class="chart-fallback"></div>
+                                </div>
+                            </div>
+                            <div class="chart-card">
+                                <h4>Öncelik Seviyesi Dağılımı</h4>
+                                <div class="chart-wrapper">
+                                    <canvas id="chart-priority" style="display: none;"></canvas>
+                                    <div id="fallback-priority" class="chart-fallback"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Top Urgent Reviews list -->
+                    <div class="card">
+                        <h3 class="card-title" style="color: var(--danger);">
+                            <svg viewBox="0 0 24 24" style="stroke: var(--danger);"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Acil İnceleme Listesi
+                        </h3>
+                        <div id="urgent-reviews-list" class="urgent-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Data Table -->
+                <div class="card table-card">
+                    <div class="table-header-row">
+                        <h3 class="card-title">Tüm Analiz Sonuçları</h3>
+                        <input type="text" id="table-search" class="search-box" placeholder="Yorumlarda ara..." oninput="filterTable()">
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table id="results-table">
+                            <thead>
+                                <tr>
+                                    <th>Müşteri Yorumu</th>
+                                    <th>Duygu</th>
+                                    <th>Kategori</th>
+                                    <th style="cursor: pointer;" onclick="sortTableByUrgency()">Aciliyet Skoru ↕</th>
+                                    <th>Öncelik</th>
+                                    <th>Yanıt Taslağı</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Footer containing model information -->
+        <footer>
+            <div id="model-meta-container" class="model-meta-list" style="display: none;">
+                <div class="model-meta-item">Model: <strong id="meta-model-type">-</strong></div>
+                <div class="model-meta-item">Vektörleştirici: <strong id="meta-vector-type">-</strong></div>
+                <div class="model-meta-item">Sınıflar: <strong id="meta-classes">-</strong></div>
+                <div class="model-meta-item">Veri Kümesi: <strong id="meta-dataset">-</strong></div>
+                <div class="model-meta-item">Doğruluk: <strong id="meta-accuracy">-</strong></div>
+                <div class="model-meta-item">F1 Skoru: <strong id="meta-f1">-</strong></div>
+            </div>
+            <div>Support Radar AI v<span id="meta-version">1.0.0</span> &copy; 2026. Tüm hakları saklıdır.</div>
+        </footer>
+
+    </div>
+
+    <script>
+        // Global variables for Chart instances
+        let sentimentChart = null;
+        let priorityChart = null;
+        let originalBatchData = [];
+        let sortDirection = true; // true = desc, false = asc
+
+        // Initialize connection status and model metadata
+        document.addEventListener("DOMContentLoaded", () => {
+            checkAPIStatus();
+            loadModelInfo();
+        });
+
+        // Check if the backend is alive and has models loaded
+        function checkAPIStatus() {
+            fetch("/health")
+                .then(res => res.json())
+                .then(data => {
+                    const statusBadge = document.getElementById("service-status");
+                    const statusText = document.getElementById("status-text");
+                    if (data.status === "ok") {
+                        statusBadge.className = "status-badge online";
+                        statusText.textContent = data.model_loaded ? "Model Yüklü" : "Aktif (Model Yok)";
+                    } else {
+                        statusBadge.className = "status-badge";
+                        statusText.textContent = "Hata";
+                    }
+                })
+                .catch(err => {
+                    const statusBadge = document.getElementById("service-status");
+                    const statusText = document.getElementById("status-text");
+                    statusBadge.className = "status-badge";
+                    statusText.textContent = "Bağlantı Yok";
+                    console.error("Health check error:", err);
+                });
+        }
+
+        // Fetch model information from backend
+        function loadModelInfo() {
+            fetch("/model-info")
+                .then(res => {
+                    if (!res.ok) throw new Error("Model is not loaded yet");
+                    return res.json();
+                })
+                .then(data => {
+                    document.getElementById("model-meta-container").style.display = "flex";
+                    document.getElementById("meta-model-type").textContent = data.model_type;
+                    document.getElementById("meta-vector-type").textContent = data.vectorizer_type;
+                    document.getElementById("meta-classes").textContent = data.classes.join(", ");
+                    document.getElementById("meta-dataset").textContent = data.dataset_info;
+                    document.getElementById("meta-accuracy").textContent = (data.metrics.accuracy * 100).toFixed(2) + "%";
+                    document.getElementById("meta-f1").textContent = (data.metrics.macro_f1 * 100).toFixed(2) + "%";
+                    document.getElementById("meta-version").textContent = data.version;
+                })
+                .catch(err => {
+                    console.warn("Could not fetch model metadata. Model might not be trained:", err);
+                });
+        }
+
+        // Tab switching logic
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            
+            document.getElementById(tabId).classList.add("active");
+            
+            // Find button matching this tab
+            const index = tabId === "single-tab" ? 0 : 1;
+            document.querySelectorAll(".tab-btn")[index].classList.add("active");
+        }
+
+        // Character counter and client validation helper for Single Input
+        function updateSingleMeta() {
+            const text = document.getElementById("single-input").value;
+            const errorSpan = document.getElementById("single-error");
+            const charSpan = document.getElementById("single-char-count");
+            
+            charSpan.textContent = `${text.length} / 5000 karakter`;
+            
+            if (text.length > 5000) {
+                charSpan.style.color = "var(--danger)";
+                errorSpan.textContent = "Yorum metni en fazla 5000 karakter olmalıdır.";
+                errorSpan.style.display = "inline";
+            } else {
+                charSpan.style.color = "var(--text-muted)";
+                errorSpan.style.display = "none";
+            }
+        }
+
+        // Analyze single comment
+        function analyzeSingleComment() {
+            const inputVal = document.getElementById("single-input").value;
+            const errorSpan = document.getElementById("single-error");
+            const spinner = document.getElementById("single-spinner");
+            const resultCard = document.getElementById("single-result-card");
+            
+            if (!inputVal.trim()) {
+                errorSpan.textContent = "Yorum metni boş olamaz.";
+                errorSpan.style.display = "inline";
+                return;
+            }
+            if (inputVal.length > 5000) {
+                return; // Enforce max length on client side
+            }
+            
+            errorSpan.style.display = "none";
+            spinner.style.display = "inline-block";
+            
+            fetch("/analyze", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: inputVal })
+            })
+            .then(res => {
+                if (!res.ok) {
+                    return res.json().then(err => { throw new Error(err.detail || "Analiz başarısız oldu."); });
+                }
+                return res.json();
+            })
+            .then(data => {
+                // Populate single output UI elements
+                document.getElementById("res-input-text").textContent = data.input_text;
+                
+                // Sentiment Badge
+                const sBadge = document.getElementById("res-sentiment-badge");
+                sBadge.textContent = data.sentiment;
+                sBadge.className = `badge badge-${data.sentiment}`;
+                
+                // Confidence bar
+                const confPercent = (data.confidence * 100).toFixed(2) + "%";
+                document.getElementById("res-confidence").textContent = confPercent;
+                const confBar = document.getElementById("res-confidence-bar");
+                confBar.className = `progress-bar ${data.sentiment}`;
+                confBar.style.width = confPercent;
+                
+                // Urgency and Priority
+                document.getElementById("res-urgency-score").textContent = data.urgency_score;
+                const pBadge = document.getElementById("res-priority-badge");
+                pBadge.textContent = data.priority_level;
+                pBadge.className = `priority-badge priority-${data.priority_level.split(" ")[0].toLowerCase()}`;
+                
+                // Urgency bar
+                const urgBar = document.getElementById("res-urgency-bar");
+                urgBar.style.width = `${data.urgency_score}%`;
+                if (data.urgency_score >= 80) urgBar.className = "progress-bar negative";
+                else if (data.urgency_score >= 60) urgBar.className = "progress-bar negative"; // High is red/orange
+                else if (data.urgency_score >= 31) urgBar.className = "progress-bar neutral";
+                else urgBar.className = "progress-bar positive";
+                
+                // Topics
+                document.getElementById("res-primary-topic").textContent = data.primary_topic;
+                
+                const tagsContainer = document.getElementById("res-matched-topics");
+                tagsContainer.innerHTML = "";
+                data.matched_topics.forEach(topic => {
+                    const tag = document.createElement("span");
+                    tag.className = "topic-tag";
+                    tag.textContent = topic;
+                    tagsContainer.appendChild(tag);
+                });
+                
+                // Draft response
+                document.getElementById("res-draft").textContent = data.draft_response;
+                
+                // Make result card visible
+                resultCard.style.display = "block";
+                resultCard.scrollIntoView({ behavior: "smooth" });
+            })
+            .catch(err => {
+                alert("Analiz sırasında hata oluştu: " + err.message);
+            })
+            .finally(() => {
+                spinner.style.display = "none";
+            });
+        }
+
+        // Line counter and client validation helper for Batch Input
+        function updateBatchMeta() {
+            const text = document.getElementById("batch-input").value;
+            const errorSpan = document.getElementById("batch-error");
+            const countSpan = document.getElementById("batch-count");
+            
+            // Split by line and remove empty ones to count
+            const lines = text.split("\n").filter(line => line.trim() !== "");
+            countSpan.textContent = `${lines.length} / 100 yorum`;
+            
+            if (lines.length > 100) {
+                countSpan.style.color = "var(--danger)";
+                errorSpan.textContent = "Tek seferde en fazla 100 yorum analiz edilebilir.";
+                errorSpan.style.display = "inline";
+            } else {
+                countSpan.style.color = "var(--text-muted)";
+                errorSpan.style.display = "none";
+            }
+        }
+
+        // Analyze batch comments
+        function analyzeBatchComments() {
+            const inputVal = document.getElementById("batch-input").value;
+            const errorSpan = document.getElementById("batch-error");
+            const spinner = document.getElementById("batch-spinner");
+            const resultsContainer = document.getElementById("batch-results-container");
+            
+            if (!inputVal.trim()) {
+                errorSpan.textContent = "Yorum listesi boş olamaz.";
+                errorSpan.style.display = "inline";
+                return;
+            }
+            
+            // Clean up lines but check if there are empty lines in between
+            const rawLines = inputVal.split("\n").map(l => l.trim());
+            const activeLines = rawLines.filter(l => l !== "");
+            
+            if (activeLines.length === 0) {
+                errorSpan.textContent = "Lütfen geçerli yorumlar yazın.";
+                errorSpan.style.display = "inline";
+                return;
+            }
+            
+            // Validate if there are any blank lines inside the list (which will fail backend validation)
+            if (rawLines.includes("")) {
+                errorSpan.textContent = "Satırlar arasında boş yorum bulunamaz. Boş satırları silin.";
+                errorSpan.style.display = "inline";
+                return;
+            }
+            
+            if (activeLines.length > 100) {
+                return; // Enforce limit on client
+            }
+            
+            errorSpan.style.display = "none";
+            spinner.style.display = "inline-block";
+            
+            fetch("/batch-analyze", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ reviews: activeLines })
+            })
+            .then(res => {
+                if (!res.ok) {
+                    return res.json().then(err => { throw new Error(err.detail || "Toplu analiz başarısız oldu."); });
+                }
+                return res.json();
+            })
+            .then(data => {
+                originalBatchData = data.results;
+                
+                // 1. Populate stats widgets
+                document.getElementById("stat-total").textContent = data.total_count;
+                document.getElementById("stat-urgent").textContent = data.top_urgent_reviews.length;
+                
+                // Negative ratio
+                const negCount = data.sentiment_distribution.negative ? data.sentiment_distribution.negative.count : 0;
+                const negRatio = ((negCount / data.total_count) * 100).toFixed(1) + "%";
+                document.getElementById("stat-neg-ratio").textContent = negRatio;
+                
+                // Average urgency
+                const totalUrgency = data.results.reduce((sum, item) => sum + item.urgency_score, 0);
+                const avgUrgency = (totalUrgency / data.total_count).toFixed(1);
+                document.getElementById("stat-avg-urgency").textContent = avgUrgency;
+                
+                // 2. Render Charts (with fallback support)
+                renderDistributions(data);
+                
+                // 3. Render Top Urgent list
+                renderUrgentList(data.top_urgent_reviews);
+                
+                // 4. Populate Table
+                renderTable(data.results);
+                
+                // Show container
+                resultsContainer.style.display = "block";
+                resultsContainer.scrollIntoView({ behavior: "smooth" });
+            })
+            .catch(err => {
+                alert("Toplu analiz sırasında hata oluştu: " + err.message);
+            })
+            .finally(() => {
+                spinner.style.display = "none";
+            });
+        }
+
+        // Handles Chart.js drawing, with text distribution fallback if Chart.js is not loaded
+        function renderDistributions(data) {
+            const hasChartJs = typeof Chart !== "undefined";
+            
+            const sentimentData = {
+                labels: ['Pozitif', 'Nötr', 'Negatif'],
+                counts: [
+                    data.sentiment_distribution.positive ? data.sentiment_distribution.positive.count : 0,
+                    data.sentiment_distribution.neutral ? data.sentiment_distribution.neutral.count : 0,
+                    data.sentiment_distribution.negative ? data.sentiment_distribution.negative.count : 0
+                ],
+                colors: ['#10b981', '#f59e0b', '#ef4444']
+            };
+
+            // Calculate Priority values
+            const pDist = data.priority_distribution;
+            const priorityLabels = ['Düşük', 'Orta', 'Yüksek', 'Kritik'];
+            const priorityCounts = [
+                pDist["düşük öncelik"] ? pDist["düşük öncelik"].count : 0,
+                pDist["orta öncelik"] ? pDist["orta öncelik"].count : 0,
+                pDist["yüksek öncelik"] ? pDist["yüksek öncelik"].count : 0,
+                pDist["kritik öncelik"] ? pDist["kritik öncelik"].count : 0
+            ];
+
+            if (hasChartJs) {
+                // Show canvas elements
+                document.getElementById("chart-sentiment").style.display = "block";
+                document.getElementById("chart-priority").style.display = "block";
+                document.getElementById("fallback-sentiment").style.display = "none";
+                document.getElementById("fallback-priority").style.display = "none";
+                
+                // Destroy old charts to prevent overlaps
+                if (sentimentChart) sentimentChart.destroy();
+                if (priorityChart) priorityChart.destroy();
+                
+                // Draw Sentiment Pie Chart
+                const ctxSent = document.getElementById('chart-sentiment').getContext('2d');
+                sentimentChart = new Chart(ctxSent, {
+                    type: 'doughnut',
+                    data: {
+                        labels: sentimentData.labels,
+                        datasets: [{
+                            data: sentimentData.counts,
+                            backgroundColor: sentimentData.colors,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+                        }
+                    }
+                });
+
+                // Draw Priority Bar Chart
+                const ctxPrio = document.getElementById('chart-priority').getContext('2d');
+                priorityChart = new Chart(ctxPrio, {
+                    type: 'bar',
+                    data: {
+                        labels: priorityLabels,
+                        datasets: [{
+                            label: 'Öncelik Dağılımı',
+                            data: priorityCounts,
+                            backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#b91c1c'],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10 } } },
+                            x: { ticks: { font: { size: 10 } } }
+                        }
+                    }
+                });
+
+            } else {
+                // Fallback text output
+                document.getElementById("chart-sentiment").style.display = "none";
+                document.getElementById("chart-priority").style.display = "none";
+                
+                const fSent = document.getElementById("fallback-sentiment");
+                const fPrio = document.getElementById("fallback-priority");
+                
+                fSent.style.display = "flex";
+                fPrio.style.display = "flex";
+                
+                // Sentiment list
+                fSent.innerHTML = `
+                    <div class="fallback-row"><span>Pozitif</span><strong>${sentimentData.counts[0]} adet (${((sentimentData.counts[0]/data.total_count)*100).toFixed(0)}%)</strong></div>
+                    <div class="fallback-row"><span>Nötr</span><strong>${sentimentData.counts[1]} adet (${((sentimentData.counts[1]/data.total_count)*100).toFixed(0)}%)</strong></div>
+                    <div class="fallback-row"><span>Negatif</span><strong>${sentimentData.counts[2]} adet (${((sentimentData.counts[2]/data.total_count)*100).toFixed(0)}%)</strong></div>
+                `;
+                
+                // Priority list
+                fPrio.innerHTML = `
+                    <div class="fallback-row"><span>Düşük</span><strong>${priorityCounts[0]} adet</strong></div>
+                    <div class="fallback-row"><span>Orta</span><strong>${priorityCounts[1]} adet</strong></div>
+                    <div class="fallback-row"><span>Yüksek</span><strong>${priorityCounts[2]} adet</strong></div>
+                    <div class="fallback-row"><span>Kritik</span><strong>${priorityCounts[3]} adet</strong></div>
+                `;
+            }
+        }
+
+        // Render top urgent list in UI
+        function renderUrgentList(urgentReviews) {
+            const container = document.getElementById("urgent-reviews-list");
+            container.innerHTML = "";
+            
+            if (urgentReviews.length === 0) {
+                container.innerHTML = `
+                    <div style="font-size:0.9rem; color:var(--text-muted); text-align:center; padding:1.5rem;">
+                        Acil incelenmesi gereken yorum bulunmamaktadır.
+                    </div>
+                `;
+                return;
+            }
+            
+            // Take top 5
+            urgentReviews.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "urgent-item";
+                
+                div.innerHTML = `
+                    <div class="urgent-header">
+                        <span class="priority-badge priority-${item.priority_level.split(" ")[0].toLowerCase()}" style="font-size:0.75rem; padding:0.1rem 0.4rem;">
+                            ${item.priority_level}
+                        </span>
+                        <span class="urgent-score-tag">Skor: ${item.urgency_score}</span>
+                    </div>
+                    <div class="urgent-text" title="${item.input_text}">${item.input_text}</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted); text-transform:capitalize;">
+                        Kategori: <strong>${item.primary_topic}</strong>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Render results into dynamic data table
+        function renderTable(results) {
+            const body = document.getElementById("table-body");
+            body.innerHTML = "";
+            
+            results.forEach((item, index) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td style="max-width: 250px; font-weight: 500; word-break: break-word;">${item.input_text}</td>
+                    <td><span class="badge badge-${item.sentiment}">${item.sentiment}</span></td>
+                    <td style="text-transform: capitalize;">${item.primary_topic}</td>
+                    <td style="font-weight: 700; color: ${item.urgency_score >= 60 ? 'var(--danger-dark)' : 'var(--text-main)'};">${item.urgency_score}</td>
+                    <td><span class="priority-badge priority-${item.priority_level.split(" ")[0].toLowerCase()}" style="font-size:0.8rem; padding:0.15rem 0.5rem;">${item.priority_level}</span></td>
+                    <td>
+                        <div style="display:flex; flex-direction:column; gap:0.25rem;">
+                            <div id="table-draft-${index}" style="font-size: 0.8rem; font-style: italic; color:var(--text-muted); max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${item.draft_response}">
+                                ${item.draft_response}
+                            </div>
+                            <button class="btn-copy" style="padding:0.2rem 0.4rem; font-size:0.7rem;" onclick="copyToClipboard('table-draft-${index}', this, true)">
+                                Kopyala
+                            </button>
+                        </div>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        // Filter table rows by search keyword
+        function filterTable() {
+            const query = document.getElementById("table-search").value.toLowerCase();
+            const filtered = originalBatchData.filter(item => 
+                item.input_text.toLowerCase().includes(query) || 
+                item.primary_topic.toLowerCase().includes(query) ||
+                item.sentiment.toLowerCase().includes(query)
+            );
+            renderTable(filtered);
+        }
+
+        // Sort table columns by urgency score
+        function sortTableByUrgency() {
+            sortDirection = !sortDirection;
+            const sorted = [...originalBatchData].sort((a, b) => {
+                return sortDirection ? b.urgency_score - a.urgency_score : a.urgency_score - b.urgency_score;
+            });
+            renderTable(sorted);
+        }
+
+        // Copy content utility
+        function copyToClipboard(elementId, btnElement, isTextAttr = false) {
+            const textToCopy = isTextAttr 
+                ? document.getElementById(elementId).getAttribute("title") 
+                : document.getElementById(elementId).textContent;
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalHTML = btnElement.innerHTML;
+                btnElement.innerHTML = `
+                    <svg viewBox="0 0 24 24" style="stroke: var(--success);"><path d="M5 13l4 4L19 7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Kopyalandı!
+                `;
+                btnElement.style.borderColor = "var(--success)";
+                btnElement.style.color = "var(--success-dark)";
+                
+                setTimeout(() => {
+                    btnElement.innerHTML = originalHTML;
+                    btnElement.style.borderColor = "var(--border)";
+                    btnElement.style.color = "var(--text-main)";
+                }, 1500);
+            }).catch(err => {
+                console.error("Copy failed:", err);
+                alert("Kopyalanamadı.");
+            });
+        }
+    </script>
+</body>
+</html>
