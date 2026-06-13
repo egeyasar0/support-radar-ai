@@ -78,6 +78,31 @@ data/raw/TRSAv1.csv
 ```
 Bu sayede veri kümesini indirme veya Hugging Face bağlantısı kurma ihtiyacı olmadan demoyu doğrudan çalıştırabilirsiniz.
 
+#### Dataset & Citation
+Bu proje, sentiment model eğitimi için `maydogan/Turkish_SentimentAnalysis_TRSAv1` veri setini kullanır. Bu veri seti Hugging Face üzerinde yayınlanmıştır ve kolay kullanım için repository içerisinde `data/raw/TRSAv1.csv` olarak yer almaktadır. 
+
+Veri seti 150.000 Türkçe e-ticaret yorumundan oluşmaktadır:
+*   **50.000** Olumsuz (negative)
+*   **50.000** Nötr (neutral)
+*   **50.000** Olumlu (positive)
+
+*Not: Veri kümesinin mülkiyeti ve orijinal yayını tamamen yazarlarına aittir. Bu repository, veri kümesini eğitim ve portfolyo amaçlı olarak atıfta bulunarak kullanmaktadır (Dataset ownership and original publication belong to the original authors. This repository uses the dataset for educational and portfolio purposes with attribution).*
+
+Veri setinin orijinal çalışmasına atıf yapılmalıdır:
+
+> Aydoğan M, Kocaman V. TRSAv1: A new benchmark dataset for classifying user reviews on Turkish e-commerce websites. Journal of Information Science. 2022. doi:10.1177/01655515221074328
+
+```bibtex
+@article{aydogan2022trsav1,
+  title={TRSAv1: A new benchmark dataset for classifying user reviews on Turkish e-commerce websites},
+  author={Aydoğan, M. and Kocaman, V.},
+  journal={Journal of Information Science},
+  year={2022},
+  doi={10.1177/01655515221074328}
+}
+```
+
+
 ### 2. Model Dosyaları ve Eğitim
 Eğitilmiş model dosyaları (`models/` altındaki `.pkl` dosyaları) repository boyutunu korumak amacıyla Git takibine dahil edilmemiştir. Model dosyaları, ilk çalıştırmada eğitim betiği çalıştırıldığında otomatik olarak üretilir.
 
